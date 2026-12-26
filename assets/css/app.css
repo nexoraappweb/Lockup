@@ -742,3 +742,36 @@ a.panel.cat-tile:has(>.media){aspect-ratio:auto!important}
 /* Netteté du texte : garder ce bloc à la fin du fichier */
 @media(hover:hover){body.pub .shop:hover:not(:active){transform:translateY(-8px)}}
 .fiche .fiche-id>:first-child,.fiche .fiche-id h1,.fiche .actions>*{animation-fill-mode:backwards}
+
+/* Cartes commerce (.lkc) */
+.lkc{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:var(--rl);background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh2);transition:translate .3s var(--ease),box-shadow .3s}
+.lkc-photo{position:relative;aspect-ratio:4/3;overflow:hidden}
+.lkc-photo>.media{position:absolute;inset:0}
+.lkc-mark{position:absolute;inset:0;z-index:1;display:grid;place-items:center;opacity:.55;pointer-events:none}
+.lkc-mark .ic{width:44px;height:44px}
+.lkc-photo:has(img:not(.ko),video) .lkc-mark,.lkc .media:empty::before{display:none}
+.lkc .tags{position:absolute;left:10px;top:10px;right:62px;z-index:2;display:flex;flex-wrap:wrap;gap:6px}
+.lkc .fav{position:absolute;right:10px;top:10px;z-index:3}
+.lkc-status{position:absolute;left:10px;bottom:10px;z-index:2;padding:3px 10px;border-radius:999px;background:rgba(7,11,34,.88)}
+.lkc-body{flex:1;display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px}
+.lkc-meta,.lkc-desc{color:var(--mut);font-size:.86rem}
+.lkc-name{display:flex;align-items:center;gap:10px}.lkc-name h3{font-size:1.2rem;min-width:0;overflow-wrap:anywhere}
+.lkc-offer{font-size:.82rem;font-weight:600;padding:8px 12px;border-radius:10px;border-left:3px solid var(--cyan);background:rgba(224,75,255,.12)}
+.lkc-cta{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:999px;background:var(--grad);font-weight:700;font-size:.86rem}
+.lkc .go{position:absolute;inset:0;z-index:1}
+.lkc.p-premium{border-color:var(--violet)}.lkc.p-premium h3{font:italic 1.6rem/1.1 LKAccent,serif}
+.lkc.p-business{border-top:3px solid var(--cyan)}
+.lkc.is-sponsored{box-shadow:inset 0 0 0 1px rgba(251,191,36,.6)}
+@media(hover:hover){.lkc:hover{translate:0 -6px;box-shadow:0 24px 46px -24px #a020ff}}
+
+/* En-tête de fiche, onglets, réseaux, métiers */
+.fiche-head{position:relative;z-index:2;margin-top:-64px;padding:18px;border-radius:var(--rl);background:linear-gradient(160deg,#1b2670,var(--surface) 75%);border:1px solid var(--line);border-top:2px solid var(--acc)}
+.fiche .fiche-head .fiche-id{margin-top:0;flex-direction:column;align-items:center;text-align:center}
+.fiche-head .fiche-id .row{justify-content:center}
+.fiche.starter .fiche-head{margin-top:18px}
+.fiche-head .actions{margin-bottom:12px}
+.fiche .fnav{padding:8px;border:1px solid var(--line);border-radius:999px}
+.reseaux{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.reseau{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:16px;border:1px solid var(--fa,var(--lilac));background:var(--surface);font-weight:650}
+.enseignes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:24px}
+.enseignes a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);font-size:.88rem}
