@@ -56,7 +56,7 @@ function shopForm(s, lead) {
       lat: isFinite(lat) && Math.abs(lat) <= 85 ? lat : city.lat + (Math.random() - .5) / 100, lng: isFinite(lng) && Math.abs(lng) <= 180 ? lng : city.lng + (Math.random() - .5) / 100 };
     if (isNew) {
       const id = LK.uid('s');
-      db().shops.push(Object.assign({ id, slug: LK.slug(d.name), path: '', static: false, hood: '', website: '', socials: {}, hours: {}, logo: '', cover: '', photos: [], menu: [], products: [], infos: [], delivery: '', tags: [], accent: '#a78bfa', createdAt: LK.today(), draft: null }, data));
+      db().shops.push(Object.assign({ id, slug: LK.slug(d.name), path: '', static: false, hood: '', website: '', socials: {}, hours: {}, logo: '', cover: '', photos: [], menu: [], products: [], infos: [], delivery: '', tags: [], accent: '#8baffa', createdAt: LK.today(), draft: null }, data));
       if (lead) lead.status = 'signé';
       log('Commerce ajouté : ' + d.name);
     } else {
@@ -534,7 +534,7 @@ Object.assign(LK.actions, {
     const c = find('categories', el.dataset.id), x = c || { name: '', single: '', icon: 'spark', image: '' };
     formModal(c ? 'Modifier la catégorie' : 'Nouvelle catégorie', html`${LK.field('Nom (pluriel)', 'name', { value: x.name, required: true })}${LK.field('Nom au singulier', 'single', { value: x.single, required: true })}
       ${LK.field('Icône', 'icon', { type: 'select', full: true, value: x.icon, options: [['fork', 'Couverts'], ['burger', 'Burger'], ['pizza', 'Pizza'], ['truck', 'Camion'], ['bread', 'Pain'], ['basket', 'Panier'], ['scissors', 'Ciseaux'], ['razor', 'Rasoir'], ['shirt', 'Vêtement'], ['phone', 'Téléphone'], ['car', 'Voiture'], ['tool', 'Outil'], ['spark', 'Étoile']] })}
-      ${LK.field('Texte d’introduction', 'desc', { type: 'textarea', value: x.desc || '', full: true })}${LK.field('Couleur (format #8b2cf5)', 'color', { value: x.color || '', full: true })}
+      ${LK.field('Texte d’introduction', 'desc', { type: 'textarea', value: x.desc || '', full: true })}${LK.field('Couleur (format #2c85f5)', 'color', { value: x.color || '', full: true })}
       <p class="full small mut">Image de la catégorie</p>${picker('image', x.image ? [x.image] : [], 'radio')}`, d => {
       const data = { name: d.name, single: d.single, icon: d.icon, image: d.image || x.image };
       if (c) return void Object.assign(c, data);
