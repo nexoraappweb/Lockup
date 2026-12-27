@@ -310,10 +310,11 @@ LK.favButton = (id, cls = 'fav', label) => html`<button type="button" class="${c
 
 /* ---------- cartes ---------- */
 LK.badges = (s, o = {}) => html`${o.sponsored && html`<span class="badge sponsored">Sponsorisé</span>`}${s.plan === 'premium' && html`<span class="badge premium">${icon('spark')}Premium</span>`}${s.plan === 'business' && html`<span class="badge business">Business</span>`}${s.verified && html`<span class="badge verified">${icon('shield')}Vérifié</span>`}${LK.shopPromos(s).length > 0 && html`<span class="badge offer">Offre</span>`}${s.demo && html`<span class="badge demo">Démo</span>`}`;
-LK.card = (s, o = {}) => { const cat = LK.cat(s.catId), promo = s.plan !== 'starter' && LK.shopPromos(s)[0];
+LK.card = (s, o = {}) => { const cat = LK.cat(s.catId), paid = s.plan !== 'starter', promo = paid && LK.shopPromos(s)[0];
+  const vids = paid ? LK.shopVideos(s).length : 0;
   return html`<article class="lkc k-${s.catId} p-${s.plan} ${o.sponsored ? 'is-sponsored' : ''}" data-key="${s.id}" ${o.reveal && raw(`data-reveal="${o.reveal}"`)}>
-  <div class="lkc-photo"><span class="lkc-mark" aria-hidden="true">${icon(cat.icon || 'store')}</span>${LK.img(LK.cover(s), s.name, { badge: false })}<div class="tags">${LK.badges(s, o)}</div>${LK.favButton(s.id)}<span class="lkc-status">${LK.status(s)}</span></div>
-  <div class="lkc-body"><p class="lkc-meta">${cat.single} · ${LK.city(s.city).name}${o.dist != null && ' · ' + LK.km(o.dist)}</p><div class="lkc-name">${LK.logo(s, 'sm')}<h3>${s.name}</h3></div><p class="lkc-desc">${s.short}</p>${promo && html`<p class="lkc-offer">${promo.title}</p>`}<span class="lkc-cta">Voir la fiche ${icon('arrow')}</span></div>
+  <div class="lkc-photo"><span class="lkc-mark" aria-hidden="true">${icon(cat.icon || 'store')}</span>${LK.img(LK.cover(s), s.name, { badge: false })}<div class="tags">${o.sponsored && html`<span class="badge sponsored">Sponsorisé</span>`}${s.plan === 'premium' && html`<span class="badge premium">${icon('spark')}Premium</span>`}${s.plan === 'business' && html`<span class="badge business">Business</span>`}${s.demo && html`<span class="badge demo">Démo</span>`}</div>${LK.favButton(s.id)}<span class="lkc-status">${LK.status(s)}</span>${vids > 0 && html`<span class="lkc-vids">${icon('play')}${vids} vidéo${vids > 1 ? 's' : ''}</span>`}</div>
+  <div class="lkc-body"><p class="lkc-meta">${cat.single} · ${LK.city(s.city).name}${o.dist != null && ' · ' + LK.km(o.dist)}</p><div class="lkc-name">${LK.logo(s, 'sm')}<h3>${s.name}</h3>${s.verified && html`<span class="lkc-ok" role="img" aria-label="Commerce vérifié" title="Vérifié">${icon('check')}</span>`}</div><p class="lkc-desc">${s.short}</p>${promo && html`<p class="lkc-offer">${promo.title}</p>`}<span class="lkc-cta">Voir la fiche ${icon('arrow')}</span></div>
   <a class="go" href="${LK.shopUrl(s)}" aria-label="Voir la fiche de ${s.name}"></a></article>`; };
 LK.rowCard = (s, o = {}) => html`<article class="shop-row ${o.sponsored ? 'is-sponsored' : ''}" data-key="${s.id}" ${o.reveal && raw(`data-reveal="${o.reveal}"`)}>
   ${LK.img(LK.cover(s), s.name, { badge: false })}
@@ -329,6 +330,10 @@ LK.videoCard = (v, group = 'v', o = {}) => {
     <span class="play">${icon('play')}</span>
     <span class="cap">${s && LK.logo(s, 'sm')}<strong>${v.title}</strong><span class="small mut">${s ? s.name + ' · ' + LK.city(s.city).name : ''}</span></span></button>`;
 };
+/* Textes retravaillés : seuls les textes d’origine sont remplacés, jamais ceux modifiés dans l’admin. */
+{ const TXT = { 'h-hero': { kicker: ['La découverte locale, réunie', 'Votre quartier dans une seule application'], title: ['Tous les commerces près de chez vous,', 'Vos commerces de quartier,'], accent: ['au même endroit.', 'à portée de main.'], text: ['Restaurants, boutiques, artisans et services : horaires, photos, vidéos et contacts sur une seule fiche.', 'Horaires, photos, vidéos et contact : de quoi choisir avant même de vous déplacer.'] }, 'h-solution': { text: ['Ce que vous cherchez, sans détour.', 'Tout pour choisir, sans passer d’une application à l’autre.'] } };
+  ['draft', 'published'].forEach(v => LK.db.cms[v].home.forEach(s => { Object.entries(TXT[s.id] || {}).forEach(([k, [a, b]]) => { if (s[k] === a) s[k] = b; });
+    if (s.id === 'h-hero') (s.buttons || []).forEach(b => { if (b.label === 'Découvrir les commerces') b.label = 'Explorer les commerces'; }); })); }
 if (!LK.db.extra._v9) {
   ['draft', 'published'].forEach(v => { const h = LK.db.cms[v].home, at = h.findIndex(s => s.type === 'partner');
     h.splice(at < 0 ? h.length : at, 0, { id: 'v9-villes', type: 'cities', visible: true, kicker: 'Près de chez vous', title: 'Les commerces', accent: 'de votre ville.' }); });
@@ -956,3 +961,16 @@ addEventListener('load', () => setTimeout(() => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = 'Réinitialiser les filtres';
   b.onclick = () => location.assign(location.pathname); s.parentNode.insertBefore(b, s);
 }, 100));
+
+/* Application installable depuis l'écran d'accueil. */
+document.head.insertAdjacentHTML('beforeend', `<link rel="manifest" href="${LK.url()}manifest.webmanifest">`);
+
+/* Animations en pause hors de l'écran. */
+addEventListener('load', () => { if (!('IntersectionObserver' in window)) return;
+  const o = new IntersectionObserver(l => l.forEach(x => x.target.classList.toggle('lk-off', !x.isIntersecting)), { rootMargin: '200px' });
+  document.querySelectorAll('main>*,.foot').forEach(el => o.observe(el)); });
+/* La page suivante est préchargée dès que le doigt touche son lien. */
+{ const vus = new Set(), pre = e => { const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.origin !== location.origin || a.pathname === location.pathname || vus.has(a.pathname) || navigator.connection?.saveData) return;
+    vus.add(a.pathname); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.append(l); };
+  addEventListener('touchstart', pre, { passive: true }); addEventListener('pointerover', pre, { passive: true }); }
