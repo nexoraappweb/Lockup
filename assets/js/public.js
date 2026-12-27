@@ -232,19 +232,28 @@ document.addEventListener('click', async e => {
     btn.hidden = true;
   } catch (err) { msg.textContent = err.message; btn.disabled = false; }
 });
-const appBloc = () => html`<section class="sec appx"><div class="wrap">
-  <div class="appx-txt"><h2>LOKUP dans votre poche</h2><p class="lead">Ajoutez LOKUP à votre écran d’accueil et ouvrez-le comme une application.</p>
-    <ul><li>${icon('search')}Retrouvez un commerce en quelques gestes</li><li>${icon('play')}Suivez les vidéos des commerces</li><li>${icon('heart')}Gardez vos adresses favorites</li></ul>
-    <button type="button" class="btn primary" data-act="soon" data-title="Installer LOKUP" data-msg="Sur iPhone : touchez Partager, puis « Sur l’écran d’accueil ». Sur Android : ouvrez le menu du navigateur, puis « Ajouter à l’écran d’accueil » ou « Installer l’application ».">Installer l’application</button></div>
-  <div class="appx-phone" aria-hidden="true"><img src="${LK.url()}assets/brand/icon-180.png" alt=""><b>Autour de vous</b><i></i><i></i><div class="appx-bar"><s></s><s></s><em>${icon('search')}</em><s></s><s></s></div></div>
-</div></section>`;
+const appBloc = () => html`<section class="sec demo"><div class="wrap">
+  <div><p class="kicker">Comment marche LOKUP</p><h2>Pas de nom, pas d’adresse ? <span class="ac">Donnez un indice.</span></h2>
+    <p class="lead">LOKUP aide à retrouver les commerces et les pros introuvables sur Google ou sans adresse fixe : food trucks, vendeurs, artisans, indépendants.</p>
+    <ol><li><b>Écrivez vos idées</b>Un produit, une couleur, un lieu, un jour.</li><li><b>LOKUP recoupe vos indices</b>Les fiches les plus proches passent devant.</li><li><b>Reprenez contact</b>Par les moyens indiqués sur la fiche, même sans boutique.</li></ol>
+    <div class="demo-cta"><a class="btn primary" href="${LK.url('retrouver')}">Retrouver un commerce</a>
+    <button type="button" class="btn" data-act="soon" data-title="Installer LOKUP" data-msg="Sur iPhone : touchez Partager, puis « Sur l’écran d’accueil ». Sur Android : ouvrez le menu du navigateur, puis « Ajouter à l’écran d’accueil ».">Installer</button></div></div>
+  <div class="scr" aria-hidden="true"><small>Exemple</small>
+    <div class="scr-q">${icon('search')}<span>camion vert, crêpes, jeudi</span></div>
+    <div class="scr-k"><s>camion vert</s><s>crêpes</s><s>jeudi</s></div>
+    <div class="scr-r">${[['Crêpes Nomades', 'Correspond très bien'], ['Le Camion Gourmand', 'Correspond en partie'], ['Douceurs Maison', 'Correspond un peu']].map(([n, i]) => html`<p><i>${n[0]}</i><b>${n}</b><em>${i}</em></p>`)}</div>
+    <div class="scr-f"><b>Crêpes Nomades</b><em>Sans adresse fixe · Le jeudi dès 18h</em><div><s>${icon('phone')}Appeler</s><s>Instagram<u></u></s></div></div>
+  </div></div></section>`;
+const packsBloc = () => html`<section class="sec packs"><div class="wrap"><p class="kicker">Commerçants</p><h2>Trois packs <span class="ac">pour être vu.</span></h2>
+  <p class="lead">Boutique ou pas, mettez votre activité en valeur et laissez vos clients vous retrouver.</p>
+  <div class="packs-g">${LK.db.plans.map(p => html`<article class="pk pk-${p.id}"><h3>${p.name}</h3><strong>${p.tagline}</strong><ul>${p.perks.map(x => html`<li>${icon('check')}${x}</li>`)}</ul><a class="btn ${p.id === 'premium' && 'primary'}" href="${LK.url('partenaire')}">Choisir ${p.name}</a></article>`)}</div></div></section>`;
 const sections = page => LK.cms(page).filter(s => s.visible).map((s, i) => S[s.type] ? S[s.type](s, i) : '');
 P.home = main => {
-  const blocs = sections('home'); blocs.splice(Math.min(2, blocs.length), 0, appBloc());
+  const blocs = sections('home'); blocs.splice(1, 0, appBloc()); blocs.push(packsBloc());
   main.innerHTML = String(html`${blocs}`);
   /* La barre de recherche écrit des exemples de métiers. */
   const q = main.querySelector('.search input[name=q]');
-  if (q && !LK.reduced) { const mots = LK.categories().map(c => c.name); let i = 0, n = 0, d = 1;
+  if (q && !LK.reduced) { const mots = ['food truck rouge près du lac', 'vendeur de miel au marché', 'coiffeuse à domicile', 'pizza au feu de bois le jeudi']; let i = 0, n = 0, d = 1;
     setInterval(() => { if (document.hidden || document.activeElement === q || q.value || q.getBoundingClientRect().bottom < 0) return; const m = mots[i % mots.length]; n += d; q.placeholder = m.slice(0, Math.max(n, 0)) || ' '; if (n > m.length + 14) d = -1; if (n <= 0) { d = 1; i++; } }, 90); }
   /* Un seul H1 : si l'en-tête est masqué dans le CMS, on en garde un invisible. */
   if (!main.querySelector('h1')) main.insertAdjacentHTML('afterbegin', '<h1 class="hide">LOKUP — les commerces près de chez vous</h1>');
@@ -468,7 +477,7 @@ const listing = (main, o) => {
   const init = { q: '', open: false, promo: false, verified: false, sort: 'reco' }, f = { ...init }; let key = '';
   const base = LK.published().filter(o.match), chips = o.chips(base);
   const rail = (t, l) => l.length > 0 && html`<section class="sec"><div class="wrap"><h2>${t}</h2>${LK.carousel(l.map(x => LK.card(x)))}</div></section>`;
-  main.innerHTML = String(html`<section class="banner short lk-hero" style="--c:${o.color || '#8b2cf5'}"><div class="media" data-parallax=".25">${o.image && pic(o.image)}</div><div class="wrap"><h1>${o.title}</h1><p class="lead">${o.lead || LK.plural(base.length, 'commerce')}</p></div></section>
+  main.innerHTML = String(html`<section class="banner short lk-hero" style="--c:${o.color || '#2c85f5'}"><div class="media" data-parallax=".25">${o.image && pic(o.image)}</div><div class="wrap"><h1>${o.title}</h1><p class="lead">${o.lead || LK.plural(base.length, 'commerce')}</p></div></section>
     <div class="wrap"><nav class="scroll-x lk-nav" aria-label="Navigation locale">${o.nav.map(([h, l, on]) => html`<a class="chip ${on && 'on'}" href="${h}">${l}</a>`)}</nav>
     <div class="lk-filters"><input type="search" data-q placeholder="Nom ou métier" aria-label="Nom ou métier"><select data-sort aria-label="Trier"><option value="reco">Recommandés</option><option value="name">Nom (A à Z)</option><option value="new">Plus récents</option></select></div>
     <div class="scroll-x">${[['open', 'Ouvert maintenant'], ['promo', 'Avec promotion'], ['verified', 'Vérifié']].map(([k, l]) => html`<button type="button" class="chip" data-f="${k}" aria-pressed="false">${l}</button>`)}<button type="button" class="chip" data-reset>Réinitialiser</button></div>
@@ -695,7 +704,7 @@ const saveLead = (kind, data) => {
 };
 LK.forms.lead = (data, form) => { const l = saveLead('partner', data); if (l) sent(form, l); };
 LK.forms.contact = (data, form) => { const l = saveLead('contact', data); if (l) sent(form, l); };
-LK.forms['home-search'] = data => { if (data.q) LK.remember('searches', data.q); location.href = LK.url('decouvrir', data); };
+LK.forms['home-search'] = data => { if (data.q) LK.remember('searches', data.q); location.href = LK.url(data.q ? 'retrouver' : 'decouvrir', data); };
 LK.actions['choose-plan'] = el => { const sel = D.querySelector('#demande [name=plan]'); if (sel) sel.value = el.dataset.plan; const t = D.getElementById('demande'); if (t) t.scrollIntoView({ behavior: LK.reduced ? 'auto' : 'smooth' }); };
 
 const prose = (main, kicker, t, content) => { main.innerHTML = String(html`<section class="sec"><div class="wrap" style="max-width:760px"><p class="kicker">${kicker}</p><h1 style="font-size:clamp(1.9rem,5vw,3rem);margin-bottom:24px">${t}</h1>${content}</div></section>`); };
