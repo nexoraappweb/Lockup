@@ -269,7 +269,7 @@ const IC = {
   tool: 'M15 6.500a4 4 0 005 5l-9 9a2.100 2.100 0 01-3-3zM15 6.500L17 4a5 5 0 00-6 6'
 };
 const icon = LK.icon = (n, cls) => raw(`<svg class="ic ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n] || IC.spark}"/></svg>`);
-const logoMark = '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".55" stop-color="#2557e8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path fill="url(#lkg)" d="M16 2C9.4 2 4 7.2 4 13.7 4 22 16 30 16 30s12-8 12-16.300C28 7.200 22.600 2 16 2z"/><circle cx="16" cy="13.500" r="5.200" fill="#0A0F2C"/><circle cx="18" cy="11.800" r="1.700" fill="#fff"/></svg>';
+const logoMark = '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5c92f6"/><stop offset=".55" stop-color="#2557e8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path fill="url(#lkg)" d="M16 2C9.4 2 4 7.2 4 13.7 4 22 16 30 16 30s12-8 12-16.300C28 7.200 22.600 2 16 2z"/><circle cx="16" cy="13.500" r="5.200" fill="#0A0F2C"/><circle cx="18" cy="11.800" r="1.700" fill="#fff"/></svg>';
 LK.brand = () => raw(`<a class="brand" href="${LK.url()}" aria-label="LOKUP, accueil"><img src="${LK.root}assets/brand/lokup-nav.webp" alt="" width="348" height="132"></a>`);
 LK.initials = n => String(n || '?').split(/\s+/).filter(w => w.length > 2 || /^[A-ZÉ]/.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 LK.logo = (s, cls = '') => s.logo && LK.okMedia(s.logo) ? html`<span class="logo ${cls}">${raw(String(LK.img(s.logo, '', { badge: false })).replace(/^<div[^>]*>|<\/div>$/g, ''))}</span>` : html`<span class="logo ${cls}" aria-hidden="true">${LK.initials(s.name)}</span>`;
@@ -303,6 +303,7 @@ LK.remember = (kind, v) => {
 };
 LK.track = (id, kind) => {
   if (LK.preview) return;
+  (LK.file = LK.file || []).push([id, kind]); /* envoi en ligne : live.js */
   const st = LK.db.stats[id] || (LK.db.stats[id] = {}), t = LK.today();
   const d = st[t] || (st[t] = {}); d[kind] = (d[kind] || 0) + 1; LK.save(true);
 };
@@ -313,8 +314,8 @@ LK.badges = (s, o = {}) => html`${o.sponsored && html`<span class="badge sponsor
 LK.card = (s, o = {}) => { const cat = LK.cat(s.catId), paid = s.plan !== 'starter', promo = paid && LK.shopPromos(s)[0];
   const vids = paid ? LK.shopVideos(s).length : 0;
   return html`<article class="lkc k-${s.catId} p-${s.plan} ${o.sponsored ? 'is-sponsored' : ''}" data-key="${s.id}" ${o.reveal && raw(`data-reveal="${o.reveal}"`)}>
-  <div class="lkc-photo"><span class="lkc-mark" aria-hidden="true">${icon(cat.icon || 'store')}</span>${LK.img(LK.cover(s), s.name, { badge: false })}<div class="tags">${o.sponsored && html`<span class="badge sponsored">Sponsorisé</span>`}${s.plan === 'premium' && html`<span class="badge premium">${icon('spark')}Premium</span>`}${s.plan === 'business' && html`<span class="badge business">Business</span>`}${s.demo && html`<span class="badge demo">Démo</span>`}</div>${LK.favButton(s.id)}<span class="lkc-status">${LK.status(s)}</span>${vids > 0 && html`<span class="lkc-vids">${icon('play')}${vids} vidéo${vids > 1 ? 's' : ''}</span>`}</div>
-  <div class="lkc-body"><p class="lkc-meta">${cat.single} · ${LK.city(s.city).name}${o.dist != null && ' · ' + LK.km(o.dist)}</p><div class="lkc-name">${LK.logo(s, 'sm')}<h3>${s.name}</h3>${s.verified && html`<span class="lkc-ok" role="img" aria-label="Commerce vérifié" title="Vérifié">${icon('check')}</span>`}</div><p class="lkc-desc">${s.short}</p>${promo && html`<p class="lkc-offer">${promo.title}</p>`}<span class="lkc-cta">Voir la fiche ${icon('arrow')}</span></div>
+  <div class="lkc-photo"><span class="lkc-mark" aria-hidden="true">${icon(cat.icon || 'store')}</span>${LK.img(LK.cover(s), s.name, { badge: false })}<div class="tags">${o.sponsored && html`<span class="badge sponsored">Sponsorisé</span>`}${s.plan === 'premium' && html`<span class="badge premium">${icon('spark')}Premium</span>`}${s.plan === 'business' && html`<span class="badge business">Business</span>`}${s.demo && html`<span class="badge demo">Démo</span>`}</div>${LK.favButton(s.id)}${vids > 0 && html`<span class="lkc-vids">${icon('play')}${vids} vidéo${vids > 1 ? 's' : ''}</span>`}</div>
+  <div class="lkc-body"><div class="lkc-name">${LK.logo(s, 'sm')}<h3>${s.name}</h3>${s.verified && html`<span class="lkc-ok" role="img" aria-label="Commerce vérifié" title="Vérifié">${icon('check')}</span>`}</div><p class="lkc-meta">${cat.single} · ${LK.city(s.city).name}${o.dist != null && ' · ' + LK.km(o.dist)}</p><p class="lkc-desc">${s.short}</p><p class="lkc-line">${LK.status(s)}</p>${promo && html`<p class="lkc-offer">${promo.title}</p>`}</div>
   <a class="go" href="${LK.shopUrl(s)}" aria-label="Voir la fiche de ${s.name}"></a></article>`; };
 LK.rowCard = (s, o = {}) => html`<article class="shop-row ${o.sponsored ? 'is-sponsored' : ''}" data-key="${s.id}" ${o.reveal && raw(`data-reveal="${o.reveal}"`)}>
   ${LK.img(LK.cover(s), s.name, { badge: false })}
@@ -330,10 +331,13 @@ LK.videoCard = (v, group = 'v', o = {}) => {
     <span class="play">${icon('play')}</span>
     <span class="cap">${s && LK.logo(s, 'sm')}<strong>${v.title}</strong><span class="small mut">${s ? s.name + ' · ' + LK.city(s.city).name : ''}</span></span></button>`;
 };
-/* Textes retravaillés : seuls les textes d’origine sont remplacés, jamais ceux modifiés dans l’admin. */
-{ const TXT = { 'h-hero': { kicker: ['La découverte locale, réunie', 'Votre quartier dans une seule application'], title: ['Tous les commerces près de chez vous,', 'Vos commerces de quartier,'], accent: ['au même endroit.', 'à portée de main.'], text: ['Restaurants, boutiques, artisans et services : horaires, photos, vidéos et contacts sur une seule fiche.', 'Horaires, photos, vidéos et contact : de quoi choisir avant même de vous déplacer.'] }, 'h-solution': { text: ['Ce que vous cherchez, sans détour.', 'Tout pour choisir, sans passer d’une application à l’autre.'] } };
-  ['draft', 'published'].forEach(v => LK.db.cms[v].home.forEach(s => { Object.entries(TXT[s.id] || {}).forEach(([k, [a, b]]) => { if (s[k] === a) s[k] = b; });
+/* Textes d’accueil : remplace seulement les anciens textes d’origine, jamais ceux modifiés dans l’admin. */
+{ const TXT = { 'h-hero': { kicker: ['La découverte locale, réunie', 'Votre quartier dans une seule application', 'Introuvable sur Google ? Cherchez ici'], title: ['Tous les commerces près de chez vous,', 'Vos commerces de quartier,', 'Vous avez oublié son nom ?', 'Vous avez oublié son nom\u00a0?'], accent: ['au même endroit.', 'à portée de main.', 'Décrivez-le.'], text: ['Restaurants, boutiques, artisans et services : horaires, photos, vidéos et contacts sur une seule fiche.', 'Horaires, photos, vidéos et contact : de quoi choisir avant même de vous déplacer.', 'Horaires, photos, vidéos et contact de chaque commerce, réunis dans une seule application.', 'Un produit, une couleur, un quartier : écrivez ce qui vous revient. LOKUP cherche aussi les pros sans adresse fixe.'] } };
+  ['draft', 'published'].forEach(v => LK.db.cms[v].home.forEach(s => { Object.entries(TXT[s.id] || {}).forEach(([k, l]) => { if (l.includes(s[k])) s[k] = l[l.length - 1]; });
     if (s.id === 'h-hero') (s.buttons || []).forEach(b => { if (b.label === 'Découvrir les commerces') b.label = 'Explorer les commerces'; }); })); }
+/* Les anciennes teintes violettes des fiches passent au bleu. */
+{ const T = {'#a78bfa': '#8baffa', '#c4b5fd': '#b5cafd'};
+  (LK.db.shops || []).forEach(s => { if (T[s.accent]) s.accent = T[s.accent]; }); }
 if (!LK.db.extra._v9) {
   ['draft', 'published'].forEach(v => { const h = LK.db.cms[v].home, at = h.findIndex(s => s.type === 'partner');
     h.splice(at < 0 ? h.length : at, 0, { id: 'v9-villes', type: 'cities', visible: true, kicker: 'Près de chez vous', title: 'Les commerces', accent: 'de votre ville.' }); });
@@ -793,7 +797,7 @@ addEventListener('load', () => {
 /* Branchement en ligne : chargé après la page, dans cet ordre. */
 addEventListener('load', () => {
   if (LK.preview) return;
-  ['online'].forEach(n => { const s = document.createElement('script'); s.src = (document.body.dataset.root || '') + 'assets/js/' + n + '.js'; s.async = false; document.body.append(s); });
+  ['online', 'live'].forEach(n => { const s = document.createElement('script'); s.src = (document.body.dataset.root || '') + 'assets/js/' + n + '.js'; s.async = false; document.body.append(s); });
 });
 document.addEventListener('click', e => { const b = e.target.closest('[data-compte]'); if (b) LK.compte ? LK.compte(b.dataset.compte) : LK.toast('Comptes en ligne indisponibles pour le moment.', true); });
 
@@ -974,3 +978,11 @@ addEventListener('load', () => { if (!('IntersectionObserver' in window)) return
     if (!a || a.origin !== location.origin || a.pathname === location.pathname || vus.has(a.pathname) || navigator.connection?.saveData) return;
     vus.add(a.pathname); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.append(l); };
   addEventListener('touchstart', pre, { passive: true }); addEventListener('pointerover', pre, { passive: true }); }
+
+/* Accueil ordonné : l’essentiel d’abord, les doublons masqués (retirez un titre de DOUBLONS pour le revoir). */
+addEventListener('load', () => setTimeout(() => { const main = document.querySelector('main'), demo = main && main.querySelector(':scope>.demo'); if (!demo) return;
+  const DOUBLONS = ['Comment ça marche', 'Notre groupe', 'Trois gestes', 'Pensé pour', 'Vous êtes commerçant', 'Ce que LOKUP'];
+  const ORDRE = ['Vous avez perdu', 'Les pros difficiles', 'Avis de recherche', 'Que cherchez', 'Les commerces autour', 'Des adresses', 'Les vitrines', 'Les offres', 'Ils viennent', 'Les commerces de votre', 'Trois packs', 'Votre vitrine'];
+  const blocs = [...main.children], titre = s => (s.querySelector('h2')?.textContent || '').trim();
+  blocs.forEach(s => { if (DOUBLONS.some(d => titre(s).startsWith(d))) s.hidden = true; });
+  demo.after(...ORDRE.map(d => blocs.find(s => titre(s).startsWith(d))).filter(Boolean)); }, 60));
