@@ -232,9 +232,20 @@ document.addEventListener('click', async e => {
     btn.hidden = true;
   } catch (err) { msg.textContent = err.message; btn.disabled = false; }
 });
+const appBloc = () => html`<section class="sec appx"><div class="wrap">
+  <div class="appx-txt"><h2>LOKUP dans votre poche</h2><p class="lead">Ajoutez LOKUP à votre écran d’accueil et ouvrez-le comme une application.</p>
+    <ul><li>${icon('search')}Retrouvez un commerce en quelques gestes</li><li>${icon('play')}Suivez les vidéos des commerces</li><li>${icon('heart')}Gardez vos adresses favorites</li></ul>
+    <button type="button" class="btn primary" data-act="soon" data-title="Installer LOKUP" data-msg="Sur iPhone : touchez Partager, puis « Sur l’écran d’accueil ». Sur Android : ouvrez le menu du navigateur, puis « Ajouter à l’écran d’accueil » ou « Installer l’application ».">Installer l’application</button></div>
+  <div class="appx-phone" aria-hidden="true"><img src="${LK.url()}assets/brand/icon-180.png" alt=""><b>Autour de vous</b><i></i><i></i><div class="appx-bar"><s></s><s></s><em>${icon('search')}</em><s></s><s></s></div></div>
+</div></section>`;
 const sections = page => LK.cms(page).filter(s => s.visible).map((s, i) => S[s.type] ? S[s.type](s, i) : '');
 P.home = main => {
-  main.innerHTML = String(html`${sections('home')}`);
+  const blocs = sections('home'); blocs.splice(Math.min(2, blocs.length), 0, appBloc());
+  main.innerHTML = String(html`${blocs}`);
+  /* La barre de recherche écrit des exemples de métiers. */
+  const q = main.querySelector('.search input[name=q]');
+  if (q && !LK.reduced) { const mots = LK.categories().map(c => c.name); let i = 0, n = 0, d = 1;
+    setInterval(() => { if (document.hidden || document.activeElement === q || q.value || q.getBoundingClientRect().bottom < 0) return; const m = mots[i % mots.length]; n += d; q.placeholder = m.slice(0, Math.max(n, 0)) || ' '; if (n > m.length + 14) d = -1; if (n <= 0) { d = 1; i++; } }, 90); }
   /* Un seul H1 : si l'en-tête est masqué dans le CMS, on en garde un invisible. */
   if (!main.querySelector('h1')) main.insertAdjacentHTML('afterbegin', '<h1 class="hide">LOKUP — les commerces près de chez vous</h1>');
 };
