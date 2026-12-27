@@ -698,9 +698,15 @@ LK.shell = (o = {}) => {
       ${priv ? html`<a class="btn sm" href="${LK.url()}" aria-label="Voir le site">${icon('eye')}<span class="wide-only">Voir le site</span></a><button type="button" class="btn icon sm" data-act="logout" aria-label="Se déconnecter">${icon('logout')}</button>`
       : html`<a class="btn icon sm" href="${LK.url('decouvrir')}" aria-label="Rechercher">${icon('search')}</a><a class="btn icon sm" href="${LK.url(LK.account())}" aria-label="Mon compte">${icon('user')}</a><a class="btn primary sm cta" href="${LK.url('partenaire')}">Référencer mon commerce</a><button type="button" class="btn icon sm" data-act="drawer" aria-label="Ouvrir le menu">${icon('menu')}</button>`}
     </div></div></header>`;
+  const item = (r, l, ic, on, cls = '') => html`<a href="${LK.url(r)}" class="${cls} ${on && 'on'}" ${raw(on ? 'aria-current="page"' : '')}>${ic}<span>${l}</span></a>`;
+  /* Bouton signature : repère de lieu + loupe. */
+  const orb = raw('<i class="orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-7.5-6.4-7.5-12.2a7.5 7.5 0 0 1 15 0C19.5 15.6 12 22 12 22Z"/><circle cx="11.3" cy="9.2" r="3"/><path d="m13.5 11.4 2.2 2.2"/></svg></i>');
   const tabs = !priv && html`<nav class="tabbar" aria-label="Navigation mobile">
-    ${[['', 'Accueil', 'home', cur === 'home'], ['decouvrir', 'Découvrir', 'compass', cur === 'discover'], ['videos', 'Vidéos', 'play', cur === 'videos'], ['client#favoris', 'Favoris', 'heart', cur === 'client' && location.hash === '#favoris'], [LK.account(), 'Compte', 'user', (cur === 'client' && location.hash !== '#favoris') || cur === 'login' || cur === 'signup']]
-      .map(([r, l, ic, on]) => html`<a href="${LK.url(r)}" class="${on && 'on'}">${icon(ic)}<span>${l}</span></a>`)}</nav>`;
+    ${item('decouvrir', 'Explorer', icon('compass'), cur === 'discover')}
+    ${item('videos', 'Fil', icon('play'), cur === 'videos')}
+    ${item('retrouver', 'Retrouver', orb, cur === 'find', 'hub')}
+    ${item('categories', 'Catégories', icon('grid'), cur === 'categories')}
+    ${item(LK.account(), 'Compte', icon('user'), ['client', 'login', 'signup'].includes(cur))}</nav>`;
   app.innerHTML = String(html`${head}<main id="main"></main>${!priv && footer()}${tabs}`);
   if (!priv) {
     B.classList.add('has-tabs'); if (space === 'public') B.classList.add('pub');
